@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "lists": {
+      "$id": {
+        ".read": "$id.length == 24",
+        ".write": "$id.length == 24",
+        "items": { "$i": { "t": { ".validate": "newData.isString() && newData.val().length <= 80" } } },
+        "da": { "$d": { "name": { ".validate": "newData.isString() && newData.val().length <= 30" } } },
+        "leute": { "$c": { "name": { ".validate": "newData.isString() && newData.val().length <= 30" } } }
+      }
+    },
+    "einladungen": {
+      "$h": {
+        ".read": "$h.length == 64",
+        ".write": "$h.length == 64 && (!data.exists() || !newData.exists() || newData.val() == data.val())",
+        ".validate": "newData.isString() && newData.val().length == 24"
+      }
+    }
+  }
+}

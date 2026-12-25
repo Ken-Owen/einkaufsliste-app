@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meine Einkaufsliste</title>
+<meta name="theme-color" content="#ffd23f">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Einkaufen">
+<script>/* iPhone: ohne Manifest öffnet das Symbol die Adresse samt Listencode */
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('link[rel=manifest]').remove()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf5,#1d1a12);--ink:light-dark(#221d10,#fff6dc);--soft:light-dark(#5d553f,#cfc4a3);--sun:light-dark(#ffd23f,#5a4500);--card:light-dark(#fff,#2b261a);--line:light-dark(#d9cfae,#574d33);--red:light-dark(#c4221c,#ff8f80);--onred:light-dark(#fff,#2a0502);--k:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(20px*var(--k))/1.4 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:8px 18px;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+h1,h2,p{margin:0}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+.main{background:var(--red);border-color:var(--red);color:var(--onred);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div id="app">
+<style>
+header{background:var(--sun);padding-block:22px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,8vw,46px);line-height:1.05}
+.size{display:flex;gap:8px}.size button{width:60px;padding:0;font-weight:700}
+form{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+#neu{flex:1 1 220px;min-height:64px;border-radius:14px;border:3px solid var(--ink);background:var(--card);padding:8px 16px}
+#neu::placeholder{color:var(--soft);opacity:1}
+form button{min-height:64px;flex:1 0 auto}
+.mik{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lang{display:flex;gap:8px;margin-bottom:14px}.lang button{flex:1;padding:4px;font-weight:700;min-height:48px}.lang button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#hoer{text-align:center}#hoer .mik{width:120px;height:120px;border-radius:50%;margin:6px auto 18px;background:var(--red);color:var(--onred);animation:puls 1.4s ease-in-out infinite}#hoer .mik svg{width:60px;height:60px}#htxt{font-size:1.15em;min-height:1.6em;margin-bottom:10px}#hoer{max-height:94vh;overflow:auto}#hsach{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#hsach li{background:var(--sun);border-radius:12px;padding:6px 14px;font-weight:700}#htip{color:var(--soft);margin-bottom:12px}#hoer small{display:block;margin-top:14px;color:var(--soft)}
+@keyframes puls{50%{transform:scale(1.1)}}
+</style>
+<header><div class="w">
+<div class="lang" role="group" aria-label="Sprache"><button type="button" data-l="de" aria-label="Deutsch">DE</button><button type="button" data-l="fr" aria-label="Français">FR</button><button type="button" data-l="it" aria-label="Italiano">IT</button><button type="button" data-l="en" aria-label="English">EN</button></div>
+<div class="top"><h1>Meine Einkaufsliste</h1>
+<div class="size"><button id="klein" aria-label="Schrift kleiner">A−</button><button id="gross" aria-label="Schrift grösser">A+</button></div></div>
+<form id="f"><input id="neu" aria-label="Was brauchst du?" placeholder="Was brauchst du?" autocomplete="off" enterkeyhint="done" maxlength="80"><button type="button" id="mik" class="mik"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span>Sprechen</span></button><button class="main">Aufschreiben</button></form>
+</div></header>
+
+<style>
+#liste{list-style:none;margin:0;padding:0}
+#liste li{display:flex;align-items:center;border-bottom:2px solid var(--line)}
+.tick{flex:1;display:flex;align-items:center;gap:16px;text-align:left;border:0;background:none;min-height:72px;padding:10px 0;font-size:1.25em;line-height:1.2;overflow-wrap:anywhere}
+.box{flex:none;width:40px;height:40px;border:3px solid var(--ink);border-radius:10px;display:grid;place-items:center}
+.box svg{width:28px;opacity:0}
+.on .box{background:var(--red);border-color:var(--red);color:var(--onred)}.on .box svg{opacity:1}
+.on .txt{text-decoration:line-through;color:var(--soft)}
+.num{display:flex;align-items:center;gap:4px;flex:none}
+.num button{width:52px;padding:0;font-weight:700;font-size:1.2em}
+.num b{min-width:1.6em;text-align:center}
+#stand{padding-block:22px 6px;font-weight:700}
+#netz{color:var(--soft);font-size:.85em}#netz.da{color:var(--ink);font-weight:700}
+.team{display:flex;flex-wrap:wrap;gap:10px;padding-top:18px}.team button{flex:1 1 200px}
+.tick small{display:block;font-size:.65em;color:var(--soft)}
+dialog{width:min(560px,calc(100% - 24px));border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:22px}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:1.4em;line-height:1.2;margin-bottom:14px}dialog h3{font-size:1em;margin:22px 0 6px}
+dialog label{display:block;font-weight:700;margin-bottom:6px}
+dialog input{width:100%;min-height:56px;border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:8px 14px;margin-bottom:12px}
+#leute{list-style:none;margin:0 0 12px;padding:0}#leute li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end;border-bottom:2px solid var(--line);padding:8px 0;font-weight:700;overflow-wrap:anywhere}#leute li{flex-wrap:nowrap}#leute span{flex:1}#leute button{flex:none;width:auto;margin:0;padding:6px 12px;font-size:.85em}#viel{color:var(--soft);font-size:.9em;margin-bottom:8px}
+dialog button{width:100%;margin-top:8px}dialog ol{margin:0;padding-left:1.3em}dialog p{overflow-wrap:anywhere}
+#leer{padding:8px 0 20px;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.acts button{flex:1 1 220px}
+#msg{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;z-index:3;left:12px;right:12px;bottom:12px;max-width:728px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 18px}
+.team button{flex:1 1 140px}#msg button{flex:none;background:none;border-color:currentColor;font-weight:700}
+</style>
+<main class="w">
+<div class="team"><button data-auf="einladen">Mein Profil und Link</button><button id="instb" data-auf="install">Als App speichern</button><button id="vor">Liste vorlesen</button></div>
+<p id="stand" role="status"></p>
+<p id="netz"></p>
+<p id="leer">Tippe unten auf etwas oder schreibe es oben hin.</p>
+<ul id="liste"></ul>
+<div class="acts" id="acts"><button id="weg">Erledigtes wegräumen</button></div>
+
+<style>
+#oft{padding-block:34px 20px}
+#oft h2{font-size:1.4em;line-height:1.2}
+#meine{padding-bottom:32px}#meine .chips{margin-top:14px}
+#oft h3{font-size:1em;margin:22px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button[aria-pressed=true]{background:var(--sun);border-color:var(--ink);font-weight:700}
+footer{padding-block:14px 110px;color:var(--soft)}
+</style>
+<section id="oft"><div id="meine" hidden><h2>Das brauchst du oft</h2><div class="chips" id="mc"></div></div><h2>Vorschläge</h2><div id="gruppen"></div></section>
+<footer><p>Nur eingeladene Personen sehen diese Liste.</p></footer>
+</main>
+<div id="msg" role="status" hidden><span></span><button id="undo">Rückgängig</button></div>
+</div>
+
+<style>
+#wer{position:fixed;inset:0;z-index:4;background:#ffd23f;color:#221d10;overflow:auto;padding:5vh 20px 20px}
+#wer form{max-width:440px;margin:auto;display:grid;gap:14px}
+#wer .lang{flex-wrap:wrap;margin:0}#wer .lang button{flex:1 1 40%;background:#fff;border-color:#221d10;color:#221d10}#wer .lang button[aria-pressed=true]{background:#221d10;color:#ffd23f}#wer .mik{background:#221d10;border-color:#221d10;color:#fff}
+#wer h2{font-size:clamp(32px,9vw,46px);line-height:1.05}
+#wer input{width:100%;min-height:64px;border:3px solid #221d10;border-radius:14px;background:#fff;color:#221d10;padding:8px 16px}
+#wb{min-height:64px;background:#c4221c;border-color:#c4221c;color:#fff;font-weight:700}#wx{background:none;border-color:#221d10}#wf{font-weight:700}
+</style>
+<section id="wer" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><form id="wform">
+<div class="lang gr" role="group" aria-label="Sprache"><button type="button" data-l="de">Deutsch</button><button type="button" data-l="fr">Français</button><button type="button" data-l="it">Italiano</button><button type="button" data-l="en">English</button></div>
+<h2 id="wt"></h2><p id="wp"></p><input id="wn" aria-label="Dein Name" placeholder="Dein Name" maxlength="30" autocomplete="given-name">
+<button type="button" id="wmik" class="mik"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span>Name sprechen</span></button>
+<button id="wb"></button><p id="wf" role="alert"></p><button type="button" id="wx">Zurück zu meiner Liste</button></form></section>
+<dialog id="einladen" aria-labelledby="eh"><h2 id="eh">Mein Profil</h2>
+<p>Du bist <b id="ich"></b>.</p>
+<label for="mlink" style="margin-top:14px">Dein persönlicher Link</label><input id="mlink" readonly>
+<h3>Wer darf auf deine Liste?</h3><p id="viel">Du kannst so viele einladen, wie du willst, zum Beispiel die ganze Familie. Du musst aber nicht.</p><ul id="leute"></ul>
+<form id="lad" style="display:block;margin:0"><label for="wen">Name der Person</label><input id="wen" maxlength="30" autocomplete="off"><button id="schick" class="main">Person einladen</button></form><p id="infoE" role="status"></p>
+<h3>Selber eine Einladung bekommen?</h3>
+<form id="bei" style="display:block;margin:0"><label for="blink">Link hier einfügen</label><input id="blink" autocomplete="off"><button>Zu dieser Liste wechseln</button></form><p id="infoB" role="status"></p>
+<button id="zurueck">Zurück zur früheren Liste</button><button data-zu>Schliessen</button></dialog>
+<dialog id="hoer" aria-labelledby="hh"><h2 id="hh">Ich höre zu …</h2><div class="mik"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></div><p id="htxt" aria-live="polite"></p><ul id="hsach"></ul><p id="htip">Mach eine kurze Pause zwischen den Sachen.</p><button id="hfertig" class="main">Fertig</button><small>Zum Erkennen geht deine Stimme an Apple oder Google.</small></dialog>
+<dialog id="install" aria-labelledby="ih"><h2 id="ih">Als App speichern</h2><button id="jetzt" class="main" hidden>Jetzt speichern</button>
+<h3>iPhone</h3><ol><li>Diese Seite in Safari öffnen.</li><li>Auf «Teilen» tippen (Viereck mit Pfeil nach oben).</li><li>«Zum Home-Bildschirm» wählen.</li></ol>
+<h3>Android</h3><ol><li>Diese Seite in Chrome öffnen.</li><li>Oben rechts auf die drei Punkte tippen.</li><li>«Zum Startbildschirm hinzufügen» wählen.</li></ol>
+<button data-zu>Schliessen</button></dialog>
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='einkauf-app',DB=(window.DB_URL||'').trim().replace(/\/+$/,'');
+const G={
+'Obst und Gemüse':['Äpfel','Bananen','Zitronen','Salat','Tomaten','Rüebli','Kartoffeln','Zwiebeln'],
+'Brot und Milch':['Brot','Milch','Butter','Käse','Joghurt','Rahm','Eier'],
+'Fleisch und Fisch':['Poulet','Hackfleisch','Schinken','Fisch'],
+'Vorrat':['Kaffee','Tee','Zucker','Mehl','Teigwaren','Reis','Konfitüre','Schokolade','Mineralwasser'],
+'Haushalt':['WC-Papier','Haushaltpapier','Abwaschmittel','Waschmittel','Seife','Zahnpasta']};
+const rnd=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789';return[...crypto.getRandomValues(new Uint8Array(n))].map(x=>a[x%32]).join('')};
+const OK=/^[a-z2-9]{24}$/;
+let s={id:'',code:'',reg:false,alt:null,dev:rnd(10),name:'',k:1,items:{},q:{},oft:{},zq:{}},da={},leute=null,online=null,es,retry,busy=false,undo=null,timer;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.dev)s={...s,...o}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const q=()=>s.q[s.id]||(s.q[s.id]={});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+/* Was oft gebraucht wird: pro Liste gezählt, für alle auf der Liste gleich */
+const zq=()=>s.zq[s.id]||(s.zq[s.id]={});
+const zkey=t=>[...new TextEncoder().encode(norm(t))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function zaehle(t){const k=zkey(t),z=zq();z[k]={t,n:(z[k]?.n||0)+1}}
+const oft=()=>{const m={};for(const o of[s.oft,zq()])for(const k in o)if(o[k]&&typeof o[k].t==='string')m[k]={t:o[k].t,n:(m[k]?.n||0)+(Number(o[k].n)||0)};
+  return Object.values(m).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n||a.t.localeCompare(b.t,'de')).slice(0,12).map(x=>x.t)};
+const list=()=>Object.entries({...s.items,...q()}).filter(([,v])=>v&&typeof v.t==='string')
+  .map(([id,v])=>({id,t:v.t,n:Number(v.n)||1,done:!!v.done,by:String(v.by||''),at:Number(v.at)||0})).sort((a,b)=>b.at-a.at);
+
+/* Zugang: Der Listencode liegt unter der Prüfsumme aus Link und Name. Nur wer beides hat, findet ihn. */
+const norm=n=>n.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+const summe=async(c,n)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c+':'+norm(n))))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const ruf=async(p,m,b)=>{const a=await fetch(DB+'/'+p+'.json',m?{method:m,body:JSON.stringify(b)}:{cache:'no-store'});if(!a.ok)throw Error(a.status);return a.json()};
+async function eintragen(id,c,n){await ruf('lists/'+id+'/leute/'+c,'PUT',{name:n});await ruf('einladungen/'+await summe(c,n),'PUT',id)}
+
+/* Sprachen: Deutsch ist die Grundlage. Bekannte Waren werden auf Deutsch gespeichert und in der gewählten Sprache gezeigt. */
+const TR={"Du kannst so viele einladen, wie du willst, zum Beispiel die ganze Familie. Du musst aber nicht.":["Tu peux inviter autant de personnes que tu veux, par exemple toute la famille. Mais ce n’est pas obligatoire.","Puoi invitare quante persone vuoi, per esempio tutta la famiglia. Ma non sei obbligato.","You can invite as many people as you like, such as the whole family. But you don’t have to."],"Verbinde …":["Connexion …","Connessione …","Connecting …"],"Mach eine kurze Pause zwischen den Sachen.":["Fais une petite pause entre les articles.","Fai una breve pausa tra le cose.","Pause briefly between items."],"Meine Einkaufsliste":["Ma liste de courses","La mia lista della spesa","My shopping list"],"Was brauchst du?":["De quoi as-tu besoin ?","Di cosa hai bisogno?","What do you need?"],"Aufschreiben":["Ajouter","Aggiungi","Add"],"Sprechen":["Parler","Parla","Speak"],"Name sprechen":["Dire le nom","Di’ il nome","Say the name"],"Liste vorlesen":["Lire la liste","Leggi la lista","Read list aloud"],"Ich höre zu …":["J’écoute …","Ti ascolto …","Listening …"],"Sag zum Beispiel: zwei Milch, Brot und Käse":["Dis par exemple : deux laits, du pain et du fromage","Di’ per esempio: due latte, pane e formaggio","Say for example: two milk, bread and cheese"],"Fertig":["Terminé","Fatto","Done"],"Zum Erkennen geht deine Stimme an Apple oder Google.":["Pour la reconnaissance, ta voix est envoyée à Apple ou Google.","Per il riconoscimento, la tua voce viene inviata ad Apple o Google.","Your voice is sent to Apple or Google to be recognised."],"Ich habe nichts verstanden. Versuche es nochmals.":["Je n’ai rien compris. Essaie encore.","Non ho capito. Riprova.","I didn’t catch that. Try again."],"Erlaube das Mikrofon in den Einstellungen des Browsers.":["Autorise le micro dans les réglages du navigateur.","Consenti il microfono nelle impostazioni del browser.","Allow the microphone in your browser settings."],"Tippe auf das Mikrofon deiner Tastatur und sprich.":["Touche le micro de ton clavier et parle.","Tocca il microfono della tastiera e parla.","Tap the microphone on your keyboard and speak."],"Schrift kleiner":["Texte plus petit","Testo più piccolo","Smaller text"],"Schrift grösser":["Texte plus grand","Testo più grande","Larger text"],"Mein Profil und Link":["Mon profil et lien","Il mio profilo e link","My profile and link"],"Als App speichern":["Installer l’app","Salva come app","Save as app"],"Tippe unten auf etwas oder schreibe es oben hin.":["Touche un article ci-dessous, écris-le ou dis-le.","Tocca un articolo qui sotto, scrivilo o dillo.","Tap an item below, type it or say it."],"Erledigtes wegräumen":["Enlever ce qui est fait","Togli le cose fatte","Clear finished items"],"Das brauchst du oft":["Tu en as souvent besoin","Ti serve spesso","You often need"],"Vorschläge":["Suggestions","Suggerimenti","Suggestions"],"Nur eingeladene Personen sehen diese Liste.":["Seules les personnes invitées voient cette liste.","Solo le persone invitate vedono questa lista.","Only invited people can see this list."],"Rückgängig":["Annuler","Annulla","Undo"],"Dein Name":["Ton nom","Il tuo nome","Your name"],"Zurück zu meiner Liste":["Retour à ma liste","Torna alla mia lista","Back to my list"],"Mein Profil":["Mon profil","Il mio profilo","My profile"],"Du bist":["Tu es","Sei","You are"],"Dein persönlicher Link":["Ton lien personnel","Il tuo link personale","Your personal link"],"Wer darf auf deine Liste?":["Qui a accès à ta liste ?","Chi può vedere la tua lista?","Who can use your list?"],"Name der Person":["Nom de la personne","Nome della persona","Person’s name"],"Person einladen":["Inviter la personne","Invita la persona","Invite person"],"Selber eine Einladung bekommen?":["Tu as reçu une invitation ?","Hai ricevuto un invito?","Got an invitation yourself?"],"Link hier einfügen":["Coller le lien ici","Incolla qui il link","Paste the link here"],"Zu dieser Liste wechseln":["Passer à cette liste","Passa a questa lista","Switch to this list"],"Zurück zur früheren Liste":["Retour à l’ancienne liste","Torna alla lista precedente","Back to the previous list"],"Schliessen":["Fermer","Chiudi","Close"],"Jetzt speichern":["Installer maintenant","Salva ora","Save now"],"Diese Seite in Safari öffnen.":["Ouvrir cette page dans Safari.","Apri questa pagina in Safari.","Open this page in Safari."],"Auf «Teilen» tippen (Viereck mit Pfeil nach oben).":["Toucher «Partager» (carré avec flèche vers le haut).","Tocca «Condividi» (quadrato con freccia in su).","Tap “Share” (square with an arrow pointing up)."],"«Zum Home-Bildschirm» wählen.":["Choisir «Sur l’écran d’accueil».","Scegli «Aggiungi alla schermata Home».","Choose “Add to Home Screen”."],"Diese Seite in Chrome öffnen.":["Ouvrir cette page dans Chrome.","Apri questa pagina in Chrome.","Open this page in Chrome."],"Oben rechts auf die drei Punkte tippen.":["Toucher les trois points en haut à droite.","Tocca i tre puntini in alto a destra.","Tap the three dots at the top right."],"«Zum Startbildschirm hinzufügen» wählen.":["Choisir «Ajouter à l’écran d’accueil».","Scegli «Aggiungi a schermata Home».","Choose “Add to Home screen”."],"Du bist nicht mehr auf dieser Liste. Du kannst eine eigene beginnen.":["Tu n’es plus sur cette liste. Tu peux en commencer une à toi.","Non sei più in questa lista. Puoi iniziarne una tua.","You are no longer on this list. You can start your own."],"Die Liste ist noch leer.":["La liste est encore vide.","La lista è ancora vuota.","The list is still empty."],"Noch 1 Sache zu kaufen":["Encore 1 chose à acheter","Ancora 1 cosa da comprare","1 thing left to buy"],"Noch # Sachen zu kaufen":["Encore # choses à acheter","Ancora # cose da comprare","# things left to buy"],"Alles eingekauft!":["Tout est acheté !","Tutto comprato!","All done!"],"Noch nicht mit dem Internet verbunden: Liste nur auf diesem Handy.":["Pas encore connecté : liste sur ce téléphone seulement.","Non ancora connesso: lista solo su questo telefono.","Not connected yet: list on this phone only."],"Kein Internet. Änderungen werden später geschickt.":["Pas d’internet. Les changements seront envoyés plus tard.","Niente internet. Le modifiche verranno inviate più tardi.","No internet. Changes will be sent later."],"Jetzt auch online: ":["Aussi en ligne : ","Ora anche online: ","Also online now: "],"Verbunden. Gerade ist sonst niemand online.":["Connecté. Personne d’autre n’est en ligne.","Connesso. Nessun altro è online.","Connected. Nobody else is online."],"von ":["par ","da ","by "]," weniger":[" : moins",": meno",": less"]," entfernen":[" : supprimer",": rimuovi",": remove"]," mehr":[" : plus",": di più",": more"]," entfernt":[" supprimé"," rimosso"," removed"],"Link für ":["Lien pour ","Link per ","Link for "]," schicken":[" : envoyer",": invia",": send"],"Entfernen":["Supprimer","Rimuovi","Remove"],"Sicher?":["Sûr ?","Sicuro?","Sure?"],"Das ging nicht. Prüfe das Internet.":["Ça n’a pas marché. Vérifie internet.","Non ha funzionato. Controlla internet.","That didn’t work. Check your internet."]," steht schon auf der Liste":[" est déjà sur la liste"," è già nella lista"," is already on the list"]," aufgeschrieben":[" ajouté"," aggiunto"," added"],"Erledigtes weggeräumt":["C’est rangé","Tolte le cose fatte","Finished items cleared"],"Du bist eingeladen":["Tu es invité","Sei invitato","You’re invited"],"Wie heisst du?":["Comment t’appelles-tu ?","Come ti chiami?","What’s your name?"],"Gib deinen Namen ein. Er muss zu deinem Link passen.":["Entre ton nom. Il doit correspondre à ton lien.","Inserisci il tuo nome. Deve corrispondere al link.","Enter your name. It must match your link."],"Mit deinem Namen gehört die Liste dir.":["Avec ton nom, la liste est à toi.","Con il tuo nome la lista è tua.","With your name, the list is yours."],"Liste öffnen":["Ouvrir la liste","Apri la lista","Open list"],"Meine Liste beginnen":["Commencer ma liste","Inizia la mia lista","Start my list"],"Bitte gib deinen Namen ein.":["Entre ton nom, s’il te plaît.","Inserisci il tuo nome.","Please enter your name."],"Einen Moment …":["Un instant …","Un momento …","One moment …"],"Name und Link passen nicht zusammen. Schreib den Namen genau so, wie du eingeladen wurdest.":["Le nom et le lien ne vont pas ensemble. Écris le nom exactement comme dans l’invitation.","Nome e link non corrispondono. Scrivi il nome esattamente come nell’invito.","Name and link don’t match. Type the name exactly as you were invited."],"Keine Verbindung. Prüfe das Internet und versuche es nochmals.":["Pas de connexion. Vérifie internet et réessaie.","Nessuna connessione. Controlla internet e riprova.","No connection. Check your internet and try again."],"Hallo, hier ist dein Link zu unserer Einkaufsliste. Gib beim Öffnen deinen Namen ein.":["Salut, voici ton lien vers notre liste de courses. Entre ton nom en l’ouvrant.","Ciao, ecco il tuo link alla nostra lista della spesa. Aprendolo inserisci il tuo nome.","Hi, here is your link to our shopping list. Enter your name when you open it."],"Link kopiert. Füge ihn jetzt in eine Nachricht ein.":["Lien copié. Colle-le maintenant dans un message.","Link copiato. Ora incollalo in un messaggio.","Link copied. Now paste it into a message."]," ist schon eingeladen.":[" est déjà invité."," è già invitato."," is already invited."]," ist eingetragen. Tippe jetzt neben dem Namen auf «Link».":[" est inscrit. Touche maintenant «Lien» à côté du nom."," è inserito. Ora tocca «Link» accanto al nome."," is added. Now tap “Link” next to the name."],"Einladen geht nur mit Internet.":["Inviter ne marche qu’avec internet.","Per invitare serve internet.","You need internet to invite someone."],"Das ist kein gültiger Einladungslink.":["Ce n’est pas un lien d’invitation valable.","Non è un link d’invito valido.","That isn’t a valid invitation link."]};
+const SP=['de','fr','it','en'],WA={},REV={};
+if(!SP.includes(s.sp)){const l=(navigator.language||'de').slice(0,2);s.sp=SP.includes(l)?l:'de'}
+const _=t=>TR[t]?.[SP.indexOf(s.sp)-1]||t;
+String.raw`Obst und Gemüse|Fruits et légumes|Frutta e verdura|Fruit and vegetables
+Äpfel|Pommes|Mele|Apples
+Bananen|Bananes|Banane|Bananas
+Zitronen|Citrons|Limoni|Lemons
+Salat|Salade|Insalata|Salad
+Tomaten|Tomates|Pomodori|Tomatoes
+Rüebli|Carottes|Carote|Carrots
+Kartoffeln|Pommes de terre|Patate|Potatoes
+Zwiebeln|Oignons|Cipolle|Onions
+Brot und Milch|Pain et lait|Pane e latte|Bread and dairy
+Brot|Pain|Pane|Bread
+Milch|Lait|Latte|Milk
+Butter|Beurre|Burro|Butter
+Käse|Fromage|Formaggio|Cheese
+Joghurt|Yogourt|Yogurt|Yoghurt
+Rahm|Crème|Panna|Cream
+Eier|Œufs|Uova|Eggs
+Fleisch und Fisch|Viande et poisson|Carne e pesce|Meat and fish
+Poulet|Poulet|Pollo|Chicken
+Hackfleisch|Viande hachée|Carne macinata|Minced meat
+Schinken|Jambon|Prosciutto|Ham
+Fisch|Poisson|Pesce|Fish
+Vorrat|Réserves|Dispensa|Pantry
+Kaffee|Café|Caffè|Coffee
+Tee|Thé|Tè|Tea
+Zucker|Sucre|Zucchero|Sugar
+Mehl|Farine|Farina|Flour
+Teigwaren|Pâtes|Pasta|Noodles
+Reis|Riz|Riso|Rice
+Konfitüre|Confiture|Marmellata|Jam
+Schokolade|Chocolat|Cioccolato|Chocolate
+Mineralwasser|Eau minérale|Acqua minerale|Mineral water
+Haushalt|Ménage|Casa|Household
+WC-Papier|Papier toilette|Carta igienica|Toilet paper
+Haushaltpapier|Essuie-tout|Carta da cucina|Kitchen roll
+Abwaschmittel|Liquide vaisselle|Detersivo piatti|Washing-up liquid
+Waschmittel|Lessive|Detersivo|Laundry detergent
+Seife|Savon|Sapone|Soap
+Zahnpasta|Dentifrice|Dentifricio|Toothpaste`.split('\n').forEach(z=>{const w=z.split('|');WA[w[0]]=w;w.forEach(x=>REV[norm(x)]??=w[0])});
+'apfel:Äpfel banane:Bananen zitrone:Zitronen tomate:Tomaten kartoffel:Kartoffeln härdöpfel:Kartoffeln zwiebel:Zwiebeln rüebli:Rüebli ei:Eier anke:Butter chäs:Käse joghurts:Joghurt brote:Brot pomme:Äpfel citron:Zitronen carotte:Rüebli oignon:Zwiebeln oeuf:Eier œuf:Eier oeufs:Eier laits:Milch pains:Brot yaourt:Joghurt yaourts:Joghurt mela:Äpfel limone:Zitronen pomodoro:Tomaten carota:Rüebli patata:Kartoffeln cipolla:Zwiebeln uovo:Eier apple:Äpfel banana:Bananen lemon:Zitronen tomato:Tomaten carrot:Rüebli potato:Kartoffeln onion:Zwiebeln egg:Eier'.split(' ').forEach(z=>{const[a,b]=z.split(':');REV[a]??=b});
+REV['wc papier']='WC-Papier';
+const base=t=>REV[norm(t)]||t,D=t=>WA[t]?.[SP.indexOf(s.sp)]||t,gleich=(a,b)=>norm(base(a))===norm(base(b));
+
+/* Weitere bekannte Wörter, nur zum Trennen */
+const WB=Object.fromEntries(Object.entries({
+de:'tofu,nudeln,spaghetti,gurke,gurken,peperoni,paprika,zucchetti,zucchini,aubergine,brokkoli,blumenkohl,spinat,pilze,champignons,knoblauch,ingwer,petersilie,basilikum,birne,birnen,orangen,mandarinen,trauben,erdbeeren,himbeeren,kiwi,ananas,mango,avocado,avocados,lauch,sellerie,bohnen,erbsen,linsen,mais,kürbis,gipfeli,brötchen,toast,zopf,quark,mozzarella,parmesan,frischkäse,margarine,wurst,cervelat,salami,speck,rindfleisch,schweinefleisch,lachs,thunfisch,crevetten,öl,olivenöl,essig,salz,pfeffer,gewürze,bouillon,ketchup,senf,mayonnaise,honig,nutella,müesli,müsli,cornflakes,haferflocken,nüsse,mandeln,chips,guetzli,kekse,glace,eis,gummibärchen,wasser,saft,orangensaft,apfelsaft,cola,bier,wein,sirup,shampoo,duschmittel,deo,windeln,taschentücher,servietten,abfallsäcke,batterien,kerzen,alufolie,backpapier,katzenfutter,hundefutter,pizza,suppe,hefe,backpulver',
+fr:'tofu,concombre,concombres,poivron,poivrons,courgette,courgettes,aubergine,brocoli,chou-fleur,épinards,champignons,ail,gingembre,persil,basilic,poire,poires,oranges,mandarines,raisin,fraises,framboises,kiwi,ananas,mangue,avocat,avocats,poireau,haricots,petits pois,lentilles,maïs,courge,croissants,baguette,toast,mozzarella,parmesan,margarine,saucisse,saucisses,salami,lard,boeuf,bœuf,porc,saumon,thon,crevettes,huile,huile d’olive,huile d\'olive,vinaigre,sel,poivre,bouillon,ketchup,moutarde,mayonnaise,miel,nutella,muesli,céréales,noix,amandes,chips,biscuits,glace,eau,jus,jus d\'orange,jus de pomme,coca,bière,vin,sirop,shampoing,gel douche,déodorant,couches,mouchoirs,serviettes,sacs poubelle,piles,bougies,pizza,soupe,levure,spaghetti,riz',
+it:'tofu,cetriolo,cetrioli,peperone,peperoni,zucchine,melanzana,melanzane,broccoli,cavolfiore,spinaci,funghi,aglio,zenzero,prezzemolo,basilico,pera,pere,arance,mandarini,uva,fragole,lamponi,kiwi,ananas,mango,avocado,porro,fagioli,piselli,lenticchie,mais,zucca,cornetti,panini,mozzarella,parmigiano,ricotta,margarina,salsiccia,salame,pancetta,manzo,maiale,salmone,tonno,gamberetti,olio,olio d\'oliva,aceto,sale,pepe,brodo,ketchup,senape,maionese,miele,nutella,cereali,noci,mandorle,patatine,biscotti,gelato,acqua,succo,succo d\'arancia,coca cola,birra,vino,sciroppo,shampoo,bagnoschiuma,deodorante,pannolini,fazzoletti,tovaglioli,sacchi della spazzatura,batterie,candele,pizza,zuppa,lievito,spaghetti',
+en:'tofu,pasta,spaghetti,cucumber,cucumbers,pepper,peppers,courgette,zucchini,aubergine,broccoli,cauliflower,spinach,mushrooms,garlic,ginger,parsley,basil,pear,pears,oranges,grapes,strawberries,raspberries,kiwi,pineapple,mango,avocado,avocados,leek,beans,peas,lentils,corn,pumpkin,rolls,toast,mozzarella,parmesan,margarine,sausage,sausages,salami,bacon,beef,pork,salmon,tuna,prawns,shrimp,oil,olive oil,vinegar,salt,stock,ketchup,mustard,mayonnaise,honey,nutella,cereal,oats,nuts,almonds,crisps,chips,cookies,biscuits,ice cream,water,juice,orange juice,apple juice,coke,beer,wine,shampoo,shower gel,deodorant,nappies,diapers,tissues,napkins,bin bags,batteries,candles,pizza,soup,yeast'}).map(([l,w])=>[l,new Set(w.split(','))]));
+const MEHR={de:'äpfel,rotkohl,weisskohl,kohlrabi,radieschen,fenchel,spargel,rucola,kopfsalat,randen,zwetschgen,pflaumen,aprikosen,pfirsiche,kirschen,heidelbeeren,melone,wassermelone,limetten,datteln,feigen,rosinen,oliven,kapern,weissbrot,vollkornbrot,ruchbrot,butterzopf,gruyère,emmentaler,feta,hüttenkäse,mascarpone,schlagrahm,sauerrahm,kokosmilch,hafermilch,sojamilch,mandelmilch,eistee,kakao,ovomaltine,kaffeebohnen,kaffeekapseln,zimt,vanillezucker,puderzucker,sojasauce,tomatensauce,pesto,couscous,polenta,rösti,ravioli,lasagne,penne,pommes frites,bratwurst,lamm,truthahn,forelle,fischstäbchen,kuchen,torte,schwämme,putzmittel,entkalker,glühbirnen,pflaster,rasierklingen,zahnbürste,watte,katzenstreu,blumen,zeitung,geschenkpapier',
+fr:'chou,radis,fenouil,asperges,roquette,laitue,betterave,betteraves,échalotes,prunes,abricots,pêches,cerises,myrtilles,melon,pastèque,citron vert,dattes,figues,raisins secs,olives,cornichons,pain complet,pain de mie,brioche,gruyère,emmental,feta,mascarpone,fromage blanc,crème fraîche,fromage râpé,lait de coco,lait d\'avoine,lait de soja,lait d\'amande,thé froid,cacao,capsules de café,cannelle,sucre vanillé,sucre glace,sauce soja,sauce tomate,pesto,semoule,couscous,polenta,ravioli,lasagnes,frites,purée,lardons,saucisson,agneau,dinde,veau,truite,crabe,gâteau,tarte,bonbons,compote,éponges,papier alu,papier ménage,ampoules,pansements,rasoirs,brosse à dents,coton,litière,croquettes,fleurs,journal,eau gazeuse,eau plate,limonade,baguettes,viande,légumes,fruits,poisson pané,herbes,épices,coriandre,ciboulette,menthe,thym,romarin',
+it:'cavolo,ravanelli,finocchio,finocchi,asparagi,rucola,lattuga,barbabietole,scalogno,prugne,albicocche,pesche,ciliegie,mirtilli,melone,anguria,lime,datteri,fichi,uvetta,olive,capperi,pane integrale,focaccia,grissini,gruviera,emmental,feta,mascarpone,stracchino,gorgonzola,panna da cucina,latte di cocco,latte di avena,latte di soia,latte di mandorla,tè freddo,cacao,capsule di caffè,cannella,zucchero a velo,salsa di soia,salsa di pomodoro,passata,pesto,couscous,polenta,ravioli,lasagne,penne,gnocchi,bresaola,mortadella,agnello,tacchino,vitello,trota,vongole,torta,caramelle,marmellate,spugne,carta stagnola,lampadine,cerotti,rasoi,spazzolino,cotone,lettiera,crocchette,fiori,giornale,acqua frizzante,acqua naturale,limonata,carne,verdura,frutta,spezie,rosmarino,salvia,menta,origano',
+en:'cabbage,radishes,fennel,asparagus,rocket,lettuce,beetroot,shallots,plums,apricots,peaches,cherries,blueberries,melon,watermelon,limes,dates,figs,raisins,olives,pickles,capers,wholemeal bread,bagels,croissants,cheddar,feta,cottage cheese,cream cheese,sour cream,coconut milk,oat milk,soy milk,almond milk,iced tea,cocoa,coffee beans,coffee capsules,cinnamon,icing sugar,brown sugar,soy sauce,tomato sauce,pesto,couscous,polenta,ravioli,lasagne,french fries,mashed potatoes,lamb,turkey,trout,fish fingers,cake,sweets,candy,sponges,aluminium foil,light bulbs,plasters,razors,toothbrush,cotton wool,cat litter,cat food,dog food,flowers,newspaper,sparkling water,lemonade,meat,vegetables,fruit,herbs,spices,coriander,mint,thyme,rosemary,peanut butter,maple syrup,baking powder'};
+for(const l in MEHR)MEHR[l].split(',').forEach(w=>WB[l].add(w));
+/* Was die Spracherkennung gern verwechselt, dazu Schweizerdeutsch */
+const HOM=Object.fromEntries(Object.entries({
+de:'toffu=Tofu|tofo=Tofu|to fu=Tofu|tu fu=Tofu|tofuu=Tofu|tofus=Tofu|rübli=Rüebli|rübeli=Rüebli|ruebli=Rüebli|rueebli=Rüebli|riebli=Rüebli|kese=Käse|kehse=Käse|chäs=Käse|chees=Käse|brod=Brot|broot=Brot|milk=Milch|milsch=Milch|mälch=Milch|miuch=Milch|milech=Milch|reiss=Reis|reiß=Reis|t=Tee|tea=Tee|the=Tee|mel=Mehl|ram=Rahm|raum=Rahm|nidle=Rahm|nidel=Rahm|anke=Butter|ankä=Butter|öpfel=Äpfel|öpfu=Äpfel|epfel=Äpfel|eyer=Eier|härdöpfel=Kartoffeln|herdöpfel=Kartoffeln|härdöpfu=Kartoffeln|zibele=Zwiebeln|zwibele=Zwiebeln|ziebele=Zwiebeln|schoggi=Schokolade|schocki=Schokolade|shoggi=Schokolade|confi=Konfitüre|gomfi=Konfitüre|konfi=Konfitüre|nüdeli=Nudeln|nudle=Nudeln|gützli=Guetzli|guezli=Guetzli|güetzli=Guetzli|fleischkäs=Fleischkäse|jogurt=Joghurt|yoghurt=Joghurt|yogurt=Joghurt|wc papier=WC-Papier|toilettenpapier=WC-Papier|klopapier=WC-Papier|hakfleisch=Hackfleisch|poule=Poulet|pulet=Poulet|oel=Öl|nudel=Nudeln|zucchetti=Zucchetti|zuketti=Zucchetti',
+fr:'tofou=Tofu|tout fou=Tofu|tout fous=Tofu|to fou=Tofu|taux fou=Tofu|tôt fou=Tofu|tofus=Tofu|tout flou=Tofu|dofu=Tofu|pin=Pain|pins=Pain|peint=Pain|pains=Pain|laid=Lait|les=Lait|lé=Lait|lai=Lait|laie=Lait|ai=Ail|eux=Œufs|oeuf=Œufs|oeufs=Œufs|heu=Œufs|e=Œufs|t=Thé|t\'es=Thé|tes=Thé|té=Thé|thés=Thé|ri=Riz|rit=Riz|ris=Riz|celle=Sel|selle=Sel|selles=Sel|celles=Sel|haut=Eau|oh=Eau|ô=Eau|os=Eau|aïe=Ail|aille=Ail|vingt=Vin|vain=Vin|vins=Vin|ton=Thon|thons=Thon|port=Porc|porcs=Porc|pattes=Pâtes|patte=Pâtes|pâte=Pâtes|pates=Pâtes|paume=Pommes|paumes=Pommes|beur=Beurre|leur=Beurre|beurres=Beurre|cafés=Café|l\'art=Lard|art=Lard|fromages=Fromage|sucres=Sucre|cacahuètes=Cacahuètes|yaourt=Yogourt|yaourts=Yogourt|yogourts=Yogourt|poix=Pois|poids=Pois|pq=Papier toilette|papier wc=Papier toilette|papier toilettes=Papier toilette|savons=Savon|bierre=Bière|mielle=Miel|noie=Noix|noi=Noix|jambons=Jambon|poissons=Poisson|poulets=Poulet',
+it:'to fu=Tofu|tutto fu=Tofu|tuffo=Tofu|toffu=Tofu|tofù=Tofu|pan=Pane|panne=Pane|te=Tè|the=Tè|thè=Tè|t=Tè|ti=Tè|rizzo=Riso|risu=Riso|lat=Latte|late=Latte|caffe=Caffè|cafè=Caffè|nuova=Uova|ova=Uova|uovo=Uova|aio=Aglio|burra=Burro|formaggi=Formaggio|farine=Farina|salle=Sale|yoghurt=Yogurt|jogurt=Yogurt|mela=Mele|polo=Pollo|pesci=Pesce|zuccheri=Zucchero|carta wc=Carta igienica|vini=Vino|birre=Birra',
+en:'toe food=Tofu|tow food=Tofu|to food=Tofu|toe fu=Tofu|tow fu=Tofu|to fu=Tofu|toefu=Tofu|tofus=Tofu|tough you=Tofu|flower=Flour|leak=Leek|leaks=Leeks|bred=Bread|t=Tea|tee=Tea|pairs=Pears|pares=Pears|meet=Meat|peace=Peas|beens=Beans|time=Thyme|yogurt=Yoghurt|yogurts=Yoghurt|yoghurts=Yoghurt|serial=Cereal|cerial=Cereal|cheeses=Cheese|loo roll=Toilet paper|toilet roll=Toilet paper|jello=Jelly|stake=Steak|muscles=Mussels|current=Currants|mints meat=Minced meat|mince meat=Minced meat|mince=Minced meat|ground beef=Minced meat|carats=Carrots|karats=Carrots|been=Beans'}).map(([l,w])=>[l,Object.fromEntries(w.split('|').map(z=>z.split('=')))]));
+let mund=false;
+const nw=t=>norm(t).replace(/’/g,"'"),laut=t=>mund&&HOM[s.sp][nw(t)]||t;
+/* 2 = sicher bekannt, 1 = klingt wie etwas Bekanntes, 0 = unbekannt */
+const kennt=t=>{const n=nw(t),v=[n];if(s.sp==='fr'||s.sp==='en')v.push(n.replace(/[sx]$/,''),n+'s');
+  return v.some(y=>y&&(REV[y]||WB[s.sp].has(y)))||s.oft[zkey(n)]?.n>=2?2:laut(t)!==t?1:0},bek=t=>kennt(t)>0;
+
+/* Gesprochenes in einzelne Sachen zerlegen */
+const ZA={de:'ein|eine|einen zwei|zwo|zwöi drei|drü vier fünf sechs sieben acht neun zehn elf zwölf',fr:'un|une deux trois quatre cinq six sept huit neuf dix onze douze',it:'un|uno|una due tre quattro cinque sei sette otto nove dieci undici dodici',en:'a|an|one two|too three four five six seven eight nine ten eleven twelve'};
+const zahl=w=>/^\d{1,4}$/.test(w)?+w:ZA[s.sp].split(' ').findIndex(x=>x.split('|').includes(w.toLowerCase()))+1;
+const TRENN={de:'und|plus|dann|danach|sowie|auch|ausserdem|außerdem',fr:'et|est|puis|plus|ensuite|aussi|avec',it:'e|ed|è|poi|più|anche|con',en:'and|then|plus|also'};
+const VOR=/^(?:hallo|also|ja|ok(?:ay)?|wir müssen|ich muss|kaufen|kaufe?|einkaufen|ich will|wir wollen|mir fehl(?:t|en)|es fehl(?:t|en)|alors|oui|il (?:me|nous) faudrait|il faut|il manque|j['’]aimerais|je veux|on a besoin|nous avons besoin|je dois acheter|on doit acheter|acheter|achète|mets|prends|allora|sì|mi serv(?:e|ono)|ci serv(?:e|ono)|serv(?:e|ono)|mi manca|manca(?:no)?|voglio|vorremmo|devo comprare|dobbiamo comprare|compra(?:re)?|prendi|metti|yes|we want|i(?:'d| would) like|get me|get|buy|we are out of|we're out of|bitte|ich brauche|wir brauchen|ich möchte|wir möchten|ich hätte gerne?|schreibe? bitte|schreibe?|noch|etwas|die|der|das|den|bonjour|j['’]ai besoin|il (?:me|nous) faut|je voudrais|encore|ajoute|du|de la|des|de|les|le|la|[ld]['’]|ciao|ho bisogno di|abbiamo bisogno di|vorrei|aggiungi|ancora|del|della|dello|dei|delle|degli|dell['’]|il|gli|lo|hello|please|i need|we need|i want|add|some|the)(?:\s+|(?<=['’]))/i;
+const NACH=/\s+(?:bitte|auf die liste|auf|s['’]il (?:te|vous) pla[iî]t|per favore|please)$/i;
+const EINH=/^(?:halb(?:e[rsn]?)?|viertel|paar|bisschen|dutzend|netze?|bund|gläser|glas|kisten?|tafeln?|rollen?|demie?|peu|douzaine|sachets?|pots?|tranches?|briques?|tubes?|rouleaux?|tablettes?|canettes?|mezz[oa]|po['’]|dozzina|sacchett[oi]|vasett[oi]|barattol[oi]|lattin[ae]|fett[ae]|cartoni?|tubett[oi]|rotol[oi]|half|dozen|few|bags?|jars?|cartons?|tins?|rolls?|slices?|tubes?|bunch|loaf|loaves|liter|l|dl|kilo|kg|gramm|g|pfund|packung(?:en)?|pack|päckli|flaschen?|dosen?|stück|becher|tüten?|säcke?|litres?|kilos?|grammes?|paquets?|bouteilles?|boîtes?|litr[io]|chil[io]|grammi|pacc(?:o|hi)|bottigli[ae]|scatol[ae]|liters?|grams?|packs?|bottles?|cans?|boxes|box)$/i;
+function kurz(x){let y;x=x.trim().replace(/[.!?;:]+$/,'');do{y=x;x=x.replace(VOR,'').replace(NACH,'').trim()}while(x!==y);return x}
+function einzel(x){x=kurz(x);const w=x.split(/\s+/),n=w.length>1&&!REV[norm(x)]?zahl(w[0]):0;
+  if(n&&EINH.test(w[1]))return{t:x,n:1};if(n)x=kurz(w.slice(1).join(' '));return{t:laut(x),n:n||1}}
+const AEH=/(^|[\s,])(?:äh+m*|ähm+|öh+m*|hm+|euh+|ehm+|uh+m*|um)(?=[\s,.]|$)/gi;
+function teile(x){
+  /* Deutsch und Englisch: Beiwort steht vorne (frische Milch). Französisch und Italienisch: hinten (lait entier). */
+  const vorn=s.sp==='de'||s.sp==='en',fuege=a=>a.join(' ').replace(/(['’]) /g,'$1'),o=[];
+  const w=kurz(vorn?x:x.replace(/(^|\s)((?:[ld]|dell)['’])(?=\S)/gi,'$1$2 ')).split(/\s+/);
+  const vz=y=>zahl(y)||EINH.test(y)||/^(?:de|d['’]|di|of)$/i.test(y);
+  let r=[],k=0,z=0,auf=false;const ab=()=>{if(r.length)o.push(fuege(r));r=[];auf=false};
+  for(let i=0;i<w.length;){
+    let l=4;for(;l;l--)if(i+l<=w.length&&bek(fuege(w.slice(i,i+l)))&&(l>1||!(zahl(w[i])&&i<w.length-1)))break;
+    const nur=r.length&&r.every(vz)&&EINH.test(r.find(y=>EINH.test(y))||'');
+    if(l===1&&kennt(w[i])<2&&i<w.length-1&&/^(?:les|e|t|the|l['’]ai|te|ti)$/i.test(w[i]))l=0;
+    if(!l&&EINH.test(w[i])&&i<w.length-1){if(!r.length||!r.every(vz)){ab();z++}r.push(w[i++]);continue}
+    if(!l&&zahl(w[i])&&i<w.length-1){if(r.length===1&&/^half$/i.test(r[0])){r.push(w[i++]);continue}ab();r=[w[i++]];z++;continue}
+    const ar=vorn||l?0:/^(?:du|des|les|del|dello|della|dei|degli|delle|dell['’]|[ld]['’])$/i.test(w[i])?1:/^de (?:la|l['’])$/i.test(w.slice(i,i+2).join(' '))?2:0;
+    if(ar&&i+ar<w.length){if(nur){r.push(...w.slice(i,i+ar))}else{if(r.length){ab();z+=2}}i+=ar;continue}
+    if(l){
+      const q=r.filter(y=>!vz(y));
+      if(auf||q.length&&!(vorn&&(s.sp==='en'||q.every(y=>/^[a-zäöü]/.test(y)))))ab();
+      r.push(laut(fuege(w.slice(i,i+l))));i+=l;k++;if(vorn)ab();else auf=true;
+    }else r.push(w[i++]);
+  }
+  ab();return k>1||z>1||o.length===1?o:[x]}
+const rand=x=>x.trim().replace(new RegExp('^(?:(?:'+TRENN[s.sp]+')\\s+)+|(?:\\s+(?:'+TRENN[s.sp]+'))+$','gi'),'');
+const zerlege=x=>x.replace(AEH,'$1').split(new RegExp('\\s+(?:'+TRENN[s.sp]+')\\s+|,(?!\\d)|[;\\n]|\\.(?=\\s|$)','i')).map(rand).filter(y=>y.trim()&&!new RegExp('^(?:'+TRENN[s.sp]+')$','i').test(y)).flatMap(teile).map(einzel).filter(y=>y.t);
+function vieles(x){
+  const neu=zerlege(x),u={},da=[];if(!neu.length)return zeig(_('Ich habe nichts verstanden. Versuche es nochmals.'),false);
+  if(neu.length===1&&list().some(i=>!i.done&&gleich(i.t,neu[0].t)))return dazu(neu[0].t);
+  for(const{t,n}of neu){if(list().some(i=>!i.done&&gleich(i.t,t)))continue;const id=dazu(t,n);u[id]=null;da.push((n>1?n+' ':'')+D(base(gross(t))))}
+  undo=u;zeig(da.join(', ')+_(' aufgeschrieben'),true)}
+const gross=t=>t[0].toUpperCase()+t.slice(1);
+
+/* Speichern und Abgleich */
+const roh=({t,n,done,by,at})=>({t,n,done,by,at});
+function setze(o){Object.assign(q(),o);save();draw();flush()}
+async function flush(){
+  if(!DB||busy||!s.id)return;busy=true;const id=s.id;
+  try{
+    if(!s.reg){await eintragen(id,s.code,s.name);if(s.id===id){s.reg=true;save()}}
+    while(s.id===id&&Object.keys(q()).length){
+      const b={...q()};
+      const r=await fetch(`${DB}/lists/${id}/items.json`,{method:'PATCH',body:JSON.stringify(b)});
+      if(!r.ok)throw 0;
+      const w=s.q[id];for(const k in b){if(w[k]===b[k])delete w[k];
+        if(s.id===id){if(b[k])s.items[k]=b[k];else delete s.items[k]}}
+      save();
+    }
+    const z=s.zq[id];
+    if(s.id===id&&z&&Object.keys(z).length){
+      const b={},w={...z};for(const k in w){b[k+'/t']=w[k].t;b[k+'/n']={'.sv':{increment:w[k].n}}}
+      const a=await fetch(`${DB}/lists/${id}/oft.json`,{method:'PATCH',body:JSON.stringify(b)});if(!a.ok)throw 0;
+      for(const k in w)if(z[k]===w[k])delete z[k];else z[k]={t:z[k].t,n:z[k].n-w[k].n};
+      if(s.id===id)for(const k in w)if(!(s.oft[k]?.n>=0))s.oft[k]=w[k];
+      save();
+    }
+  }catch{}
+  busy=false;if(s.id===id)draw();else flush();
+}
+function nimm(path,data){
+  const p=path.split('/').filter(Boolean);if(p.includes('__proto__'))return;
+  const d={items:s.items,da,leute:leute||{},oft:s.oft};let o=d;
+  if(!p.length){s.items=(data&&data.items)||{};da=(data&&data.da)||{};s.oft=(data&&data.oft)||{};leute=(data&&data.leute)||{};return}
+  if(p.length===1){if(p[0]==='items')s.items=data||{};if(p[0]==='da')da=data||{};if(p[0]==='leute')leute=data||{};if(p[0]==='oft')s.oft=data||{};return}
+  for(const k of p.slice(0,-1))o=o[k]&&typeof o[k]==='object'?o[k]:(o[k]={});
+  if(data===null)delete o[p.at(-1)];else o[p.at(-1)]=data;
+}
+function verbinde(){
+  clearTimeout(retry);es&&es.close();if(!DB||!s.id)return;
+  es=new EventSource(`${DB}/lists/${s.id}.json`);
+  es.addEventListener('put',e=>{const m=JSON.parse(e.data);nimm(m.path,m.data);online=true;save();draw();raus()});
+  es.addEventListener('patch',e=>{const m=JSON.parse(e.data);for(const k in m.data)nimm(m.path+'/'+k,m.data[k]);save();draw()});
+  es.onopen=()=>{online=true;draw();flush();hier()};
+  es.onerror=()=>{online=false;draw();clearTimeout(retry);retry=setTimeout(verbinde,5000)};
+}
+function raus(){ // Einladung wurde gelöscht
+  if(!s.reg||!leute||leute[s.code])return;
+  es&&es.close();delete s.q[s.id];Object.assign(s,{id:'',code:'',reg:false,items:{}});leute=null;history.replaceState(null,'',location.pathname);save();draw();
+  frageName('',_('Du bist nicht mehr auf dieser Liste. Du kannst eine eigene beginnen.'));
+}
+function hier(){
+  if(!DB||!s.id||document.hidden)return;
+  fetch(`${DB}/lists/${s.id}/da/${s.dev}.json`,{method:'PUT',body:JSON.stringify({name:s.name||'Jemand',ts:{'.sv':'timestamp'}})}).catch(()=>{});
+}
+setInterval(()=>{hier();flush()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verbinde()});
+addEventListener('online',verbinde);addEventListener('pageshow',e=>{if(e.persisted)verbinde()});addEventListener('offline',()=>{online=false;draw()});
+
+/* Anzeige */
+function draw(){
+  document.documentElement.style.setProperty('--k',s.k);
+  const L=list(),n=L.filter(i=>!i.done).length,f=document.activeElement?.dataset?.f;
+  $('stand').textContent=!L.length?_('Die Liste ist noch leer.'):n?(n===1?_('Noch 1 Sache zu kaufen'):_('Noch # Sachen zu kaufen').replace('#',n)):_('Alles eingekauft!');
+  const ich=da[s.dev]?.ts||0,andere=Object.entries(da).filter(([d,v])=>d!==s.dev&&v&&ich-v.ts<75000).map(([,v])=>String(v.name));
+  $('netz').textContent=!DB?_('Noch nicht mit dem Internet verbunden: Liste nur auf diesem Handy.'):online===null?_('Verbinde …'):!online?_('Kein Internet. Änderungen werden später geschickt.'):andere.length?_('Jetzt auch online: ')+andere.join(', '):_('Verbunden. Gerade ist sonst niemand online.');
+  $('netz').className=online&&andere.length?'da':'';
+  $('leer').hidden=L.length>0;$('acts').hidden=!L.some(i=>i.done);
+  $('liste').replaceChildren(...L.map(i=>{
+    const li=el('li',i.done?'on':''),b=el('button','tick'),box=el('span','box'),tx=el('span','txt',D(i.t));
+    b.setAttribute('role','checkbox');b.setAttribute('aria-checked',i.done);b.dataset.f=i.id;
+    box.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+    const w=el('span');w.append(tx);if(i.by&&i.by!==s.name)w.append(el('small','',_('von ')+i.by));
+    b.append(box,w);b.onclick=()=>setze({[i.id]:roh({...i,done:!i.done})});li.append(b);
+    if(!i.done){
+      const num=el('div','num'),m=el('button','','−'),p=el('button','','+');
+      m.dataset.f=i.id+'-';p.dataset.f=i.id+'+';
+      m.setAttribute('aria-label',D(i.t)+(i.n>1?_(' weniger'):_(' entfernen')));p.setAttribute('aria-label',D(i.t)+_(' mehr'));
+      m.onclick=()=>i.n>1?setze({[i.id]:roh({...i,n:i.n-1})}):weg([i],D(i.t)+_(' entfernt'));
+      p.onclick=()=>setze({[i.id]:roh({...i,n:i.n+1})});
+      num.append(m,el('b','',i.n),p);li.append(num);
+    }
+    return li}));
+  if(f)document.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
+  const O=oft(),K=s.sp+O.join('\n');
+  if($('mc').dataset.k!==K){$('mc').dataset.k=K;$('mc').replaceChildren(...O.map(chip));$('meine').hidden=!O.length}
+  for(const b of document.querySelectorAll('.chips button'))b.setAttribute('aria-pressed',L.some(i=>!i.done&&gleich(i.t,b.textContent)));
+  $('zurueck').hidden=!s.alt;$('mlink').value=s.code?link(s.code):'';$('ich').textContent=s.name;
+  $('leute').replaceChildren(...Object.entries(leute||{}).filter(([c,v])=>c!==s.code&&v).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name))).map(([c,v])=>{
+    const li=el('li'),a=el('button','','Link'),b=el('button','',_('Entfernen'));
+    a.setAttribute('aria-label',_('Link für ')+v.name+_(' schicken'));b.setAttribute('aria-label',v.name+_(' entfernen'));
+    a.onclick=()=>schicke(c,String(v.name));
+    b.onclick=async()=>{if(b.textContent!==_('Sicher?')){b.textContent=_('Sicher?');return}
+      try{await ruf('einladungen/'+await summe(c,String(v.name)),'PUT',null);await ruf('lists/'+s.id+'/leute/'+c,'PUT',null)}catch{$('infoE').textContent=_('Das ging nicht. Prüfe das Internet.')}};
+    li.append(el('span','',String(v.name)),a,b);return li}));
+}
+function zeig(t,u){$('msg').firstElementChild.textContent=t;$('undo').hidden=!u;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,8000)}
+function weg(a,t){undo=Object.fromEntries(a.map(i=>[i.id,roh(i)]));setze(Object.fromEntries(a.map(i=>[i.id,null])));zeig(t,true)}
+let uhrzeit=0;
+function dazu(t,n=1){
+  t=base(gross(t));
+  const i=list().find(i=>gleich(i.t,t));
+  if(i&&!i.done)return zeig(D(t)+_(' steht schon auf der Liste'),false);
+  zaehle(i?i.t:t);
+  const id=i?i.id:rnd(12);
+  setze({[id]:{t:i?i.t:t,n,done:false,by:s.name,at:uhrzeit=Math.max(Date.now(),uhrzeit+1)}});zeig(D(t)+_(' aufgeschrieben'),false);return id;
+}
+function chip(t){const b=el('button','',D(t));b.onclick=()=>{const i=list().find(i=>!i.done&&gleich(i.t,t));i?weg([i],D(t)+_(' entfernt')):dazu(t)};return b}
+$('f').onsubmit=e=>{e.preventDefault();const t=$('neu').value.trim();if(t){$('neu').value='';(mund=tastatur)||/,(?!\d)/.test(t)?vieles(t):dazu(t)}$('neu').focus()};
+$('weg').onclick=()=>weg(list().filter(i=>i.done),_('Erledigtes weggeräumt'));
+$('undo').onclick=()=>{$('msg').hidden=true;if(undo)setze(undo);undo=null};
+const size=d=>{s.k=Math.min(1.5,Math.max(.9,Math.round((s.k+d)*10)/10));save();draw()};
+$('gross').onclick=()=>size(.1);$('klein').onclick=()=>size(-.1);
+
+/* Liste öffnen. In der Adresse steht nur der persönliche Link, nie die Liste selbst. */
+const link=c=>location.origin+location.pathname+'?e='+c;
+const code=t=>{const m=String(t).match(/(?:[?&]e=|^\s*)([a-z2-9]{24})(?![a-z0-9])/);return m?m[1]:''};
+function nimmListe(z){
+  if(s.id!==z.id){if(s.id)s.alt={id:s.id,code:s.code,name:s.name,reg:s.reg};s.items={};s.oft={};da={};leute=null;online=null}
+  Object.assign(s,z);if(s.alt&&s.alt.id===s.id)s.alt=null;
+  history.replaceState(null,'','?e='+s.code);save();draw();verbinde();flush();
+  navigator.storage?.persist?.().catch(()=>{});
+}
+let ziel='';
+function frageName(c,info=''){
+  ziel=c;$('wt').textContent=c?_('Du bist eingeladen'):_('Wie heisst du?');
+  $('wp').textContent=info||(c?_('Gib deinen Namen ein. Er muss zu deinem Link passen.'):_('Mit deinem Namen gehört die Liste dir.'));
+  $('wb').textContent=c?_('Liste öffnen'):_('Meine Liste beginnen');$('wf').textContent='';$('wn').value='';
+  $('wx').hidden=!(c&&s.id);$('wer').hidden=false;$('app').inert=true;$('wn').focus();
+}
+const zu=()=>{$('wer').hidden=true;$('app').inert=false};
+$('wx').onclick=()=>{zu();nimmListe({id:s.id})};
+$('wform').onsubmit=async e=>{e.preventDefault();const n=$('wn').value.trim().replace(/\s+/g,' ');
+  if(!n){$('wf').textContent=_('Bitte gib deinen Namen ein.');return}
+  if(!ziel){zu();const id=rnd(24);nimmListe({id,code:rnd(24),name:n,reg:false});return}
+  $('wb').disabled=true;$('wf').textContent=_('Einen Moment …');
+  try{const id=await ruf('einladungen/'+await summe(ziel,n));
+    if(OK.test(id||'')){const v=await ruf('lists/'+id+'/leute/'+ziel);zu();nimmListe({id,code:ziel,name:String(v?.name||n),reg:true})}
+    else $('wf').textContent=_('Name und Link passen nicht zusammen. Schreib den Namen genau so, wie du eingeladen wurdest.')}
+  catch{$('wf').textContent=_('Keine Verbindung. Prüfe das Internet und versuche es nochmals.')}
+  $('wb').disabled=false};
+for(const b of document.querySelectorAll('[data-auf]'))b.onclick=()=>$(b.dataset.auf).showModal();
+for(const b of document.querySelectorAll('[data-zu]'))b.onclick=()=>b.closest('dialog').close();
+$('mlink').onclick=e=>e.target.select();
+async function schicke(c,n){
+  const url=link(c);
+  const text=_('Hallo, hier ist dein Link zu unserer Einkaufsliste. Gib beim Öffnen deinen Namen ein.');
+  if(navigator.share){try{await navigator.share({title:_('Meine Einkaufsliste'),text,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+' '+url);$('infoE').textContent=_('Link kopiert. Füge ihn jetzt in eine Nachricht ein.')}
+  catch{$('infoE').textContent=n+': '+url}}
+$('lad').onsubmit=async e=>{e.preventDefault();const n=$('wen').value.trim().replace(/\s+/g,' ');if(!n)return;
+  if(Object.values(leute||{}).some(v=>v&&norm(String(v.name))===norm(n))){$('infoE').textContent=n+_(' ist schon eingeladen.');return}
+  const c=rnd(24);$('schick').disabled=true;
+  try{await eintragen(s.id,c,n);$('wen').value='';$('infoE').textContent=n+_(' ist eingetragen. Tippe jetzt neben dem Namen auf «Link».')}
+  catch{$('infoE').textContent=_('Einladen geht nur mit Internet.')}
+  $('schick').disabled=false};
+$('bei').onsubmit=e=>{e.preventDefault();const c=code($('blink').value);
+  if(!c){$('infoB').textContent=_('Das ist kein gültiger Einladungslink.');return}
+  $('blink').value='';$('infoB').textContent='';$('einladen').close();frageName(c)};
+$('zurueck').onclick=()=>{$('einladen').close();nimmListe({...s.alt})};
+
+/* Als App speichern */
+let frage;addEventListener('beforeinstallprompt',e=>{e.preventDefault();frage=e;$('jetzt').hidden=false});
+$('jetzt').onclick=async()=>{frage?.prompt();$('jetzt').hidden=true;$('install').close()};
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('instb').hidden=true;
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* Zuhören und vorlesen */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,OHR={de:['de-CH','de-DE'],fr:['fr-FR','fr-CH'],it:['it-IT','it-CH'],en:['en-US','en-GB']};
+let hoert,tastatur=false;
+/* Aus mehreren Vermutungen die nehmen, in der am meisten bekannte Sachen vorkommen */
+const punkte=t=>zerlege(t).reduce((p,o)=>p+[-.5,.8,1][kennt(o.t.replace(/^\S+\s+/,m=>EINH.test(m.trim())?'':m))],0);
+function lies(R,name){let a='';
+  for(const x of R){let t=x[0].transcript;if(!name&&x.isFinal)for(let i=1;i<x.length;i++)if(punkte(x[i].transcript)>punkte(t))t=x[i].transcript;
+    t=t.trim();if(t)a=!a||norm(t).startsWith(norm(a))?t:a+' '+t}
+  return a}
+const naht=S=>S.reduce((a,t)=>!a?t:a+(zahl(a.split(/[\s,]+/).at(-1))||new RegExp('\\s(?:'+TRENN[s.sp]+')$','i').test(a)?' ':', ')+t,'');
+function hoere(feld,fertig){
+  const ohne=()=>{tastatur=true;feld.focus();$('wf').textContent=_('Tippe auf das Mikrofon deiner Tastatur und sprich.');zeig($('wf').textContent,false)};
+  mund=true;if(!SR)return ohne();if(hoert)return;
+  window.speechSynthesis?.cancel();
+  const name=feld===$('wn'),S=[];let v=0,aus=false,weg=false,r,uhr,jetzt='';
+  const male=()=>{const a=naht([...S,jetzt].filter(Boolean));
+    $('htxt').textContent=a||(name?'':_('Sag zum Beispiel: zwei Milch, Brot und Käse'));
+    $('hsach').replaceChildren(...(name||!a?[]:zerlege(a)).map(o=>el('li','',(o.n>1?o.n+' × ':'')+D(base(gross(o.t))))))};
+  const ende=err=>{if(hoert!==ich)return;hoert=null;clearTimeout(uhr);try{r.abort()}catch{}$('hoer').close();
+    if(weg)return;if(jetzt)S.push(jetzt);if(S.length)return fertig(name?S.join(' '):naht(S));
+    if(aus&&!err||err==='aborted')return;
+    if(err==='service-not-allowed'||err==='language-not-supported')return ohne();
+    const m=_(err==='not-allowed'?'Erlaube das Mikrofon in den Einstellungen des Browsers.':err==='network'?'Keine Verbindung. Prüfe das Internet und versuche es nochmals.':'Ich habe nichts verstanden. Versuche es nochmals.');
+    $('wf').textContent=m;zeig(m,false)};
+  const ich=hoert={stop(){aus=true;clearTimeout(uhr);uhr=setTimeout(()=>ende(''),1500);try{r.stop()}catch{ende('')}},abort(){weg=true;ende('')}};
+  const los=()=>{const R=r=new SR(),t0=Date.now();let err='';
+    r.lang=OHR[s.sp][v];r.interimResults=true;r.continuous=false;r.maxAlternatives=name?1:5;
+    r.onresult=e=>{if(hoert!==ich||r!==R)return;jetzt=lies(e.results,name);male();clearTimeout(uhr);uhr=setTimeout(()=>aus?ende(''):R.stop(),aus?1500:5000)};
+    r.onerror=e=>{err=e.error};
+    r.onend=()=>{if(hoert!==ich||r!==R)return;clearTimeout(uhr);
+      if(jetzt){S.push(jetzt);jetzt='';male();return aus||name||S.length>19?ende(''):los()}
+      if(S.length||aus)return ende('');
+      if(err==='language-not-supported'&&!v){v=1;return los()}
+      ende(err||(Date.now()-t0<500?'service-not-allowed':''))};
+    /* Nach dem ersten Gehörten: 3 Sekunden Stille beenden das Zuhören */
+    if(S.length)uhr=setTimeout(()=>ende(''),3000);
+    try{r.start()}catch{ende(S.length?'':'service-not-allowed')}};
+  male();if(!$('hoer').open)$('hoer').showModal();los();
+}
+$('mik').onclick=()=>hoere($('neu'),vieles);
+$('wmik').onclick=()=>{$('wf').textContent='';hoere($('wn'),x=>{$('wn').value=gross(x.replace(/[.!?]+$/,''))})};
+$('hfertig').onclick=()=>hoert?hoert.stop():$('hoer').close();
+$('hoer').oncancel=()=>hoert?.abort();
+$('vor').onclick=()=>{const y=window.speechSynthesis;if(y.speaking)return y.cancel();
+  const L=list().filter(i=>!i.done),u=new SpeechSynthesisUtterance(L.length?L.map(i=>(i.n>1?i.n+' ':'')+D(i.t)).join('. '):$('stand').textContent);
+  u.lang={de:'de-DE',fr:'fr-FR',it:'it-IT',en:'en-GB'}[s.sp];u.rate=.9;y.speak(u)};
+
+/* Sprache wechseln */
+const TX=[];{const g=document.createTreeWalker(document.body,4);while(g.nextNode()){const n=g.currentNode,k=n.data.trim();if(TR[k])TX.push(()=>n.data=n.data.replace(n.data.trim(),_(k)))}
+for(const e of document.querySelectorAll('[aria-label],[placeholder]'))for(const a of['aria-label','placeholder']){const k=e.getAttribute(a);if(TR[k])TX.push(()=>e.setAttribute(a,_(k)))}}
+function sprache(l){
+  s.sp=l;save();document.documentElement.lang=l;document.title=_('Meine Einkaufsliste');TX.forEach(f=>f());
+  $('gruppen').replaceChildren(...Object.entries(G).flatMap(([g,a])=>{const c=el('div','chips');c.append(...a.map(chip));return[el('h3','',D(g)),c]}));
+  for(const b of document.querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',b.dataset.l===l);
+  if(!$('wer').hidden){const v=$('wn').value;frageName(ziel);$('wn').value=v}draw()}
+for(const b of document.querySelectorAll('[data-l]'))b.onclick=()=>sprache(b.dataset.l);
+
+/* Start */
+sprache(s.sp);
+const ein=code(location.search),nam=new URLSearchParams(location.search).get('n');
+/* iPhone: das Symbol bekommt den Namen mit, damit die App nicht nochmals fragt */
+$('instb').addEventListener('click',()=>{if(s.code&&!document.querySelector('link[rel=manifest]'))history.replaceState(null,'','?e='+s.code+'&n='+encodeURIComponent(s.name))});
+draw();
+if(ein&&ein!==s.code){frageName(ein);if(nam){$('wn').value=nam;$('wform').requestSubmit()}}
+else if(OK.test(s.id))nimmListe({id:s.id});
+else frageName('');
+}
+</script>
+</body>
+</html>
